@@ -1,7 +1,14 @@
 const express=require('express'),push=require('web-push'),fs=require('fs'),crypto=require('crypto');const app=express();app.use(express.json());const {Pool}=require('pg');const pool=new Pool({connectionString:process.env.DATABASE_URL});let db;let queue=Promise.resolve();const persist=()=>{const snapshot=JSON.stringify(db);queue=queue.catch(()=>{}).then(()=>pool.query('UPDATE studio_push SET data=$1 WHERE id=1',[snapshot]));return queue};
 const admin=process.env.ADMIN_PIN;app.post('/admin/check',(q,r)=>{if(!admin||q.body.pin!==admin)return r.sendStatus(403);r.sendStatus(200)});app.get('/key',(q,r)=>r.json({key:db.keys.publicKey}));app.post('/subscribe',(q,r)=>{let {sub,role,id,pin}=q.body;if(!sub?.endpoint||!id||!['client','admin'].includes(role))return r.sendStatus(400);if(role==='admin'&&(!admin||pin!==admin))return r.sendStatus(403);db.subs=db.subs.filter(x=>x.sub.endpoint!==sub.endpoint);db.subs.push({sub,role,id});persist();r.sendStatus(200)});async function notify(id,title,body){for(const x of [...db.subs].filter(x=>x.role==='admin'||x.id===id)){try{await push.sendNotification(x.sub,JSON.stringify({title,body}))}catch(e){if([404,410].includes(e.statusCode))db.subs=db.subs.filter(y=>y!==x)}}persist()}
 app.post('/test',(q,r)=>{if(!admin||q.body.pin!==admin)return r.sendStatus(403);notify(q.body.id,'Studio Aline Sena','Teste de notificação.');r.sendStatus(200)});let running=false;setInterval(async()=>{if(running||!db)return;running=true;try{for(const j of db.jobs.filter(x=>x.at<=Date.now())){await notify(j.id,'Studio Aline Sena',j.body);db.jobs=db.jobs.filter(x=>x!==j);persist()}}finally{running=false}},15000);
-app.use((q,r,n)=>{r.set('Cache-Control','no-store');n()});
+app.get('/health', async (q,r) => {
+  try {
+    await pool.query('SELECT 1');
+    r.json({status:'online', database:'conectado'});
+  } catch(e) {
+    r.status(503).json({status:'offline'});
+  }
+});
 const validId=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/i.test(x);
 const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00-03:00'));
 const mins=x=>{if(typeof x!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(x))return NaN;let [h,m]=x.split(':').map(Number);return h*60+m};
