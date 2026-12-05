@@ -1,1 +1,12 @@
-{"name":"studio-aline-sena","version":"9.0.0","scripts":{"start":"node server.js"},"dependencies":{"express":"^4.21.2","web-push":"^3.6.7"}}
+{
+  "name": "studio-aline-sena",
+  "version": "10.0.0",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "web-push": "^3.6.7",
+    "pg": "^8.13.1"
+  }
+}
