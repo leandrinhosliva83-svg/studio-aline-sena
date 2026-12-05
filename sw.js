@@ -1,3 +1,2 @@
-self.addEventListener('push',e=>{let d=e.data.json();e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'/icon.svg',vibrate:[300,150,300],data:{url:'/'}}))});self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('/'))});
-
-self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
+self.addEventListener('push',e=>{const d=e.data.json();e.waitUntil(Promise.all([self.registration.showNotification(d.title,{body:d.body,icon:'/icon.svg',silent:false,vibrate:d.kind==='released'?[400,200,400,200,400]:[300,150,300],data:{url:'/'}}),clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.filter(c=>c.visibilityState==='visible').forEach(c=>c.postMessage(d)))]))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('/'))});self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
