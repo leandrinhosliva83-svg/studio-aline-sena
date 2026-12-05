@@ -9,3 +9,5 @@ V14: cancelamento futuro envia push a todos os inscritos, sem nome. Sirene no ap
 V15: Galeria de trabalhos com fotos JPEG comprimidas, curtidas por aparelho e publicação ADM. Tabelas criadas automaticamente. Testar após deploy.
 
 V16: Central de notificações ADM, histórico e contagem de dispositivos. /health retorna versão 16. Envio aceito pelo serviço Push não garante entrega.
+
+V18: modo fullscreen com fallback standalone; reinstale pelo navegador se a instalação antiga mantiver a barra. iOS pode manter a barra de status. Não apague dados do site.
